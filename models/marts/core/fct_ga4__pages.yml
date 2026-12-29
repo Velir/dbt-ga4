@@ -7,6 +7,10 @@ models:
       - unique:
           column_name: "(event_date_dt || stream_id || page_location)"
     columns:
+      - name: distinct_client_keys
+        description: The number of distinct client_keys that viewed the page_location in that stream on that date. Not additive across dates or pages.
+      - name: new_client_keys
+        description: The number of distinct client_keys that viewed the page_location in that stream on that date during their first session. Not additive across dates or pages.
       - name: total_engagement_time_msec
         description: The total engagement time for that page_location.
       - name: avg_engagement_time_denominator

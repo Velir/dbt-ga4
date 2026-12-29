@@ -15,6 +15,9 @@ def get_test_configs(filename: str) -> dict:
     return test_configs
 
 TEST_FILE_PATHS = {
+    "test_fct_ga4__pages": {
+        "actual": _construct_filepaths("models/marts/core/fct_ga4__pages.sql"),
+    },
     "test_macro_combine_property_data_statements": {
         "macro_to_test": _construct_filepaths("macros/combine_property_data.sql"),
     },
