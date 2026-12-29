@@ -23,15 +23,15 @@ with page_view as (
         page_location,  -- includes query string parameters not listed in query_parameter_exclusions variable
         page_key,
         page_engagement_key,
+        client_key,  -- each non-null page_engagement_key has one client_key; kept to count distinct clients after re-aggregating
+        max(if(session_number = 1, client_key, null)) as new_client_key,
         count(event_name) as page_views,
-        count(distinct client_key ) as distinct_client_keys,
-        sum( if(session_number = 1,1,0)) as new_client_keys,
         sum(entrances) as entrances,
 from {{ref('stg_ga4__event_page_view')}}
 {% if is_incremental() %}
         where event_date_dt in ({{ partitions_to_replace | join(',') }})
 {% endif %}
-    group by 1,2,3,4,5
+    group by 1,2,3,4,5,6
 ), page_engagement as (
     select
         page_view.event_date_dt,
@@ -39,8 +39,8 @@ from {{ref('stg_ga4__event_page_view')}}
         page_view.page_location,
         page_view.page_key,
         sum(page_view.page_views) as page_views,  -- page_engagement_key references the page_referrer; need to re-aggregate metrics
-        sum(page_view.distinct_client_keys) as distinct_client_keys,
-        sum(page_view.new_client_keys) as new_client_keys,
+        count(distinct page_view.client_key) as distinct_client_keys,
+        count(distinct page_view.new_client_key) as new_client_keys,
         sum(page_view.entrances) as entrances,
         sum(page_engagement_time_msec) as total_engagement_time_msec,
         sum( page_engagement_denominator) as avg_engagement_time_denominator
